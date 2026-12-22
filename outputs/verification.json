@@ -1,0 +1,43 @@
+{
+  "automated_tests_passed": 13,
+  "automated_tests_failed": 0,
+  "pytest_duration_seconds": 61.26,
+  "test_report": "outputs/tests.xml",
+  "all_source_modules_imported": true,
+  "dataset_audit_passed": true,
+  "cuda_tensor_operation_passed": true,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU (4 GB)",
+  "environment": {
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0+cu128",
+    "pandas": "2.2.3",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.6.1",
+    "Pillow": "11.2.1",
+    "streamlit": "1.45.1",
+    "shap": "0.48.0"
+  },
+  "limitations": "Kaggle notebook syntax checked but not executed on Kaggle; no external or smartphone performance measured.",
+  "gpu_amp_training_step_passed": true,
+  "gpu_batch_size_tested": 16,
+  "gpu_peak_allocated_mib": 735,
+  "notebook_code_cells_parsed": true,
+  "source_zip_checked": true,
+  "browser_image_upload_passed": true,
+  "browser_missing_metadata_prediction_passed": true,
+  "browser_gradcam_and_metadata_plots_rendered": true,
+  "browser_sample": "ISIC_0026769.jpg",
+  "browser_preview": "outputs/app-preview.jpg",
+  "browser_used_interim_trained_checkpoint": true,
+  "parallel_test_rerun": {
+    "passed": 12,
+    "failed": 1,
+    "reason": "Windows WinError 1455 paging-file pressure while training and Streamlit were active; sequential rerun pending",
+    "resolved": "Full sequential suite passed after training finished and local server was stopped"
+  },
+  "sequential_final_suite_passed": true,
+  "final_checkpoint_prediction_export_passed": true,
+  "final_checkpoint_metadata_shapley_additivity_error": 0.0,
+  "final_checkpoint_explanation_plots_visually_checked": true,
+  "confusion_matrix_visually_checked": true
+}

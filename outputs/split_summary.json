@@ -1,0 +1,44 @@
+{
+  "train": {
+    "images": 6380,
+    "lesions": 4781,
+    "groups": 4781,
+    "classes": {
+      "nv": 4299,
+      "bkl": 705,
+      "mel": 683,
+      "bcc": 329,
+      "akiec": 208,
+      "vasc": 81,
+      "df": 75
+    }
+  },
+  "val": {
+    "images": 1621,
+    "lesions": 1194,
+    "groups": 1194,
+    "classes": {
+      "nv": 1043,
+      "mel": 208,
+      "bkl": 189,
+      "bcc": 85,
+      "akiec": 51,
+      "vasc": 27,
+      "df": 18
+    }
+  },
+  "test": {
+    "images": 2014,
+    "lesions": 1495,
+    "groups": 1495,
+    "classes": {
+      "nv": 1363,
+      "mel": 222,
+      "bkl": 205,
+      "bcc": 100,
+      "akiec": 68,
+      "vasc": 34,
+      "df": 22
+    }
+  }
+}

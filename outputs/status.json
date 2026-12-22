@@ -1,0 +1,36 @@
+{
+  "dataset": "Original Kaggle HAM10000 downloaded",
+  "metadata_rows": 10015,
+  "jpeg_files": 10015,
+  "training_status": "Complete: metadata 19 epochs, image-only 24 epochs, multimodal 27 epochs; best checkpoints selected on validation macro-F1",
+  "test_accuracy": 0.8257199602780536,
+  "target_90_percent_achieved": false,
+  "dataset_audit": "outputs/audit/dataset_audit.json",
+  "evaluation_status": "Complete: one-time held-out evaluation",
+  "selected_mode": "multimodal",
+  "actual_results": {
+    "metadata": {
+      "accuracy": 0.5824230387288977,
+      "macro_f1": 0.2499870933612323,
+      "macro_auc": 0.736591642175077
+    },
+    "image": {
+      "accuracy": 0.839622641509434,
+      "macro_f1": 0.707896054598023,
+      "macro_auc": 0.9489388249688433
+    },
+    "multimodal": {
+      "accuracy": 0.8257199602780536,
+      "macro_f1": 0.6850112483049264,
+      "macro_auc": 0.9516774949375809
+    }
+  },
+  "app_url": "http://127.0.0.1:8501",
+  "app_status": "Running locally; browser upload and explanations verified",
+  "deliverable_zip": "multimodal-skin-diagnosis.zip",
+  "unresolved_issues": [
+    "90% test accuracy target not achieved",
+    "Kaggle notebook not executed on Kaggle",
+    "External, smartphone, and population subgroup validation not performed"
+  ]
+}

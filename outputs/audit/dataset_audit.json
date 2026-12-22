@@ -1,0 +1,30 @@
+{
+  "rows": 10015,
+  "image_files": 10015,
+  "extra_files": 0,
+  "expected_original_rows": 10015,
+  "original_size_matches": true,
+  "duplicate_pixels_grouped": 2,
+  "missing_values": {
+    "dx": 0,
+    "sex": 0,
+    "image_id": 0,
+    "age": 57,
+    "lesion_id": 0,
+    "localization": 0
+  },
+  "normalized_missing_clinical": {
+    "age": 57,
+    "sex": 57,
+    "localization": 234
+  },
+  "class_counts": {
+    "nv": 6705,
+    "mel": 1113,
+    "bkl": 1099,
+    "bcc": 514,
+    "akiec": 327,
+    "vasc": 142,
+    "df": 115
+  }
+}

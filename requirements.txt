@@ -1,0 +1,11 @@
+torch==2.8.0
+torchvision==0.23.0
+pandas==2.2.3
+numpy==2.2.6
+scikit-learn==1.6.1
+matplotlib==3.10.3
+Pillow==11.2.1
+streamlit==1.45.1
+shap==0.48.0
+joblib==1.4.2
+pytest==8.3.5
