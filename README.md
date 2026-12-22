@@ -1,17 +1,42 @@
 # Multimodal Explainable AI for Skin Disease Diagnosis
 
-Executable research pipeline: EfficientNet-B0/B2 image encoder, clinical MLP,
-concatenation fusion, seven-class head, image-only and metadata-only baselines,
-Grad-CAM, exact clinical Shapley values, and a local Streamlit interface.
+A research project that classifies dermoscopic images into seven HAM10000
+categories. Its Streamlit app combines a lesion image with optional age, sex,
+and body location. Grad-CAM highlights image regions that support a selected
+class, and Shapley values show how the clinical inputs shift its score.
 
 **Research and education only.** This is not a medical device or a diagnostic
 service. Never make treatment decisions from these predictions.
 
-## Measured run (19 November 2026)
+[Run the app](#run-the-application) · [Results](#test-results) ·
+[Explainability](#model-explainability) · [Project structure](#project-structure) ·
+[Kaggle notebook](notebooks/multimodal_skin_disease_kaggle.ipynb)
 
-The original 10,015-image Kaggle release was downloaded and audited locally.
-The fixed lesion-disjoint split contains 6,380 train, 1,621 validation, and 2,014
-test images. All three models were actually trained on the RTX 3050 Laptop GPU.
+## Project demo
+
+![Streamlit app showing prediction scores, an example dermoscopic image, and its Grad-CAM overlay](docs/screenshots/app-gradcam.jpg)
+
+The app displays scores for all seven classes. Select a class to inspect its
+Grad-CAM overlay and the clinical feature contributions for that same prediction.
+
+## How the model works
+
+- **Image branch.** EfficientNet-B0 starts with ImageNet weights and is fine-tuned
+  on HAM10000. EfficientNet-B2 is also available for separate experiments.
+- **Clinical branch.** A small multilayer perceptron encodes age, sex, and body
+  location using a preprocessor fitted on the training split.
+- **Fusion and prediction.** The classifier concatenates the image and clinical
+  features and produces scores for seven classes. The EfficientNet-B0 fusion
+  model has about 4.18 million parameters.
+- **Baselines.** Image-only and metadata-only models use the same train,
+  validation, and test splits so their results can be compared directly.
+
+## Test results
+
+All three models were trained on an RTX 3050 Laptop GPU. The measured run used
+the original 10,015-image HAM10000 release and reserved 2,014 images for testing.
+Macro F1 weights each class equally, so it complements overall accuracy on this
+imbalanced dataset.
 
 | Model | Test accuracy | Macro F1 |
 |---|---:|---:|
@@ -19,14 +44,30 @@ test images. All three models were actually trained on the RTX 3050 Laptop GPU.
 | Metadata-only | 58.24% | 0.2500 |
 | Multimodal | 82.57% | 0.6850 |
 
-**The 90% target was not reached.** Validation selected the multimodal epoch-20
-checkpoint; it did not outperform image-only on this test set. Dermatofibroma
-recall was 31.82% and melanoma recall was 67.12%. See the complete
-[results](outputs/run/evaluation/results.md),
-[error investigation](outputs/run/evaluation/analysis.md), and
-[verification record](outputs/verification.json). The final sequential test suite
-passed all 13 tests; browser upload and missing-metadata explanations were also
-verified. The standalone Kaggle notebook was syntax-checked, not run on Kaggle.
+The **image-only model achieved the highest test accuracy (83.96%)**. The
+Streamlit demo uses the multimodal model to show both kinds of explanations.
+Its checkpoint was selected at epoch 20 by validation macro F1. On the test
+set, its recall was 67.12% for melanoma and 31.82% for dermatofibroma.
+
+![Multimodal model confusion matrix on 2,014 held-out images, with true classes on rows and predictions on columns](docs/screenshots/confusion-matrix.png)
+
+Each row shows how images of one true class were classified. The diagonal
+contains correct predictions. The largest class, `nv` (melanocytic nevi),
+accounts for 1,363 of the 2,014 test images.
+
+## HAM10000 dataset and split
+
+| Split | Images | Share |
+|---|---:|---:|
+| Training | 6,380 | 63.7% |
+| Validation | 1,621 | 16.2% |
+| Test | 2,014 | 20.1% |
+
+The project first holds out one of five stratified group folds for testing,
+then holds out one of five folds from the remaining data for validation. This
+targets about 64% training, 16% validation, and 20% testing. Images of the same
+lesion and groups linked by identical pixels stay together to reduce leakage.
+See the [saved split summary](outputs/split_summary.json).
 
 ## Setup (Windows PowerShell, Python 3.11 or 3.12)
 
@@ -173,7 +214,12 @@ grouping versus leaky image splits, image quality and metadata coverage on
 validation. Do not adjust hyperparameters after reading test scores and call
 the same test set untouched. Obtain a new external cohort for further assessment.
 
-## Run the application and upload a personal image
+## Run the application
+
+Install the dependencies using the [setup steps](#setup-windows-powershell-python-311-or-312).
+The demo requires a trained run directory with a multimodal checkpoint and its
+supporting artifacts. Use the evaluated run from the project ZIP if available,
+or [train a new run](#train-reproducible-baselines-and-fusion-model).
 
 ```powershell
 .\.venv\Scripts\python -m streamlit run app.py
@@ -199,11 +245,26 @@ Omit unknown clinical fields. `--explain-class mel` explains a chosen category.
 This export intentionally writes the supplied metadata and an image preview to
 the chosen output folder; keep that folder private when using personal images.
 
-### What the explanations mean
+## Model explainability
+
+Both methods are implemented in [src/explainability.py](src/explainability.py)
+and called by [app.py](app.py) when you analyze an image.
+
+### Grad-CAM
+
+![Original dermoscopic image, class-specific Grad-CAM heatmap, and overlay](docs/screenshots/gradcam-overlay.png)
 
 Grad-CAM uses gradients of the selected class **logit through the actual fusion
 model** at the image encoder's final feature block. Positive activations are
 resized to the inference resolution; a flat/zero map is possible.
+
+### Clinical Shapley values
+
+![Signed contributions of age, sex, and body location to the model score for the example class](docs/screenshots/clinical-shapley.png)
+
+Positive values raise the selected class score relative to the training
+reference, while negative values lower it. The example shows age lowering
+the score and sex raising it, with the image held fixed.
 
 Clinical explanations implement the exact Shapley formula for three raw feature
 players (8 coalitions). The value of a coalition is the selected full-model
@@ -229,6 +290,19 @@ The local app does not intentionally save uploaded images; hosting infrastructur
 and logs have their own privacy behavior. Avoid identifiable images and do not
 load untrusted `.pth`/joblib files (pickle can execute code).
 
+## Project structure
+
+| File | Purpose |
+|---|---|
+| [`app.py`](app.py) | Streamlit upload, prediction, and explanation interface |
+| [`src/model.py`](src/model.py) | EfficientNet, clinical encoder, and fusion classifier |
+| [`src/dataset.py`](src/dataset.py) | Dataset audit, grouped splits, and image transforms |
+| [`src/preprocessing.py`](src/preprocessing.py) | Training-fitted clinical preprocessing |
+| [`src/explainability.py`](src/explainability.py) | Grad-CAM and exact clinical Shapley values |
+| [`src/inference.py`](src/inference.py) and [`predict.py`](predict.py) | Checkpoint loading, prediction, and command-line export |
+| [`train.py`](train.py) and [`evaluate.py`](evaluate.py) | Model training and held-out evaluation |
+| [`notebooks/`](notebooks/) | Kaggle workflow and saved project results |
+
 ## Tests, Kaggle and delivered files
 
 ```powershell
@@ -246,7 +320,10 @@ available (`WinError 1455`). Use the default `--workers 0` on memory-constrained
 machines and close extra project processes before retrying; no system setting
 changes are required by this project.
 
-Open `notebooks/multimodal_skin_diagnosis.ipynb` on Kaggle, attach the HAM10000
+Upload the [Kaggle presentation notebook](notebooks/multimodal_skin_disease_kaggle.ipynb)
+to see the saved confusion matrices and model comparison. To run the full workflow,
+open the [standalone training notebook](notebooks/multimodal_skin_diagnosis.ipynb)
+on Kaggle, attach the HAM10000
 dataset, and enable a GPU and internet for pretrained weights. The notebook
 embeds the source files; no separate source upload is required. Adjust `DATA`
 if Kaggle mounts the attached dataset at a different path.
