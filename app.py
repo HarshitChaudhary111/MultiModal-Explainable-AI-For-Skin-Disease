@@ -18,7 +18,7 @@ def main():
     st.warning('Research and education only. This tool cannot diagnose disease or replace a dermatologist. '
                'Consult a qualified healthcare professional about a concerning lesion regardless of this model’s output.')
     st.caption('Seven HAM10000 categories • image + optional clinical metadata • Grad-CAM + exact Shapley explanations')
-    run = st.sidebar.text_input('Training run folder', 'outputs/run')
+    run = "outputs/run"
     st.sidebar.caption('Only load artifacts from your own trusted training runs. Inference runs on CPU to conserve GPU memory.')
     try:
         predictor = Predictor(run)
