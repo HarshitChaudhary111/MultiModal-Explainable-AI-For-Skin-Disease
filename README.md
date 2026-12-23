@@ -8,6 +8,8 @@ class, and Shapley values show how the clinical inputs shift its score.
 **Research and education only.** This is not a medical device or a diagnostic
 service. Never make treatment decisions from these predictions.
 
+
+[Project Demo](https://multimodal-skin.streamlit.app/)·
 [Run the app](#run-the-application) · [Results](#test-results) ·
 [Explainability](#model-explainability) · [Project structure](#project-structure) ·
 [Kaggle notebook](notebooks/multimodal_skin_disease_kaggle.ipynb)
@@ -16,6 +18,7 @@ service. Never make treatment decisions from these predictions.
 
 ![Streamlit app showing prediction scores, an example dermoscopic image, and its Grad-CAM overlay](docs/screenshots/app-gradcam.jpg)
 
+Project Demo Link - https://multimodal-skin.streamlit.app/
 The app displays scores for all seven classes. Select a class to inspect its
 Grad-CAM overlay and the clinical feature contributions for that same prediction.
 
